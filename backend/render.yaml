@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: psl-auction-api
+    runtime: node
+    region: oregon
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "4000"
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: AUCTION_ID
+        value: main
+      - key: USD_TO_PKR
+        value: "280"
+      - key: TEAM_DEFAULT_PASSWORD
+        sync: false

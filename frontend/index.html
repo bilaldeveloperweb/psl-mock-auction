@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PSL Auction – Login</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+  <div class="login-wrap">
+    <div class="login-card glass-static">
+      <h1>PSL AUCTION</h1>
+      <p>Sign in to enter the live auction room</p>
+      <form id="loginForm" autocomplete="off">
+        <div class="input-group">
+          <label for="email">Username / Email</label>
+          <input class="input-field" type="text" id="email" placeholder="username or admin@psl.com" required />
+        </div>
+        <div class="input-group">
+          <label for="password">Password</label>
+          <input class="input-field" type="password" id="password" placeholder="••••••••" required />
+        </div>
+        <button class="btn btn-accent" type="submit" id="loginBtn">Sign In</button>
+        <div class="login-error" id="loginError"></div>
+      </form>
+    </div>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/toast.js"></script>
+  <script>
+    // If already logged in, redirect
+    (function () {
+      const user = getUser();
+      const token = getToken();
+      if (user && token) {
+        window.location.href = user.role === 'admin' ? 'admin.html' : 'team.html';
+        return;
+      }
+    })();
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const errorEl = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
+      errorEl.textContent = '';
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+
+      try {
+        const res = await fetch(`${API_URL}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || 'Login failed');
+        }
+        saveAuth(data.token, data.user);
+        window.location.href = data.user.role === 'admin' ? 'admin.html' : 'team.html';
+      } catch (err) {
+        errorEl.textContent = err.message === 'INVALID_CREDENTIALS' ? 'Invalid email or password' : err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+      }
+    });
+  </script>
+</body>
+
+</html>
